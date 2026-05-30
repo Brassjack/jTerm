@@ -12,12 +12,24 @@
 #
 set -euo pipefail
 
-SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+# Resolve symlinks so we find the real script (and themes dir) when invoked
+# via ~/.local/bin/jterm-theme rather than the repo path.
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd "$(dirname "$src")" && pwd -P)"
+  src="$(readlink "$src")"; [[ "$src" != /* ]] && src="$dir/$src"
+done
+SELF="$(cd "$(dirname "$src")" && pwd -P)"
 JTERM_HOME="$(cd "$SELF/../.." && pwd -P)"
 THEMES_DIR="$JTERM_HOME/config/themes"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 
-list() { for f in "$THEMES_DIR"/*.theme; do basename "$f" .theme; done; }
+list() {
+  shopt -s nullglob
+  local f
+  for f in "$THEMES_DIR"/*.theme; do basename "$f" .theme; done
+  shopt -u nullglob
+}
 
 case "${1:-}" in
   --list|-l)

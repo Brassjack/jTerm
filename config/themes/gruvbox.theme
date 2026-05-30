@@ -1,0 +1,21 @@
+# jTerm theme: Gruvbox Dark Hard (black background)
+JT_THEME_NAME="Gruvbox Dark (black)"
+
+# Base
+JT_BG="#000000"
+JT_FG="#ebdbb2"
+JT_CURSOR="#ebdbb2"
+JT_SELECTION="#3c3836"
+
+# ANSI 0-15
+JT_C0="#282828"; JT_C1="#cc241d"; JT_C2="#98971a"; JT_C3="#d79921"
+JT_C4="#458588"; JT_C5="#b16286"; JT_C6="#689d6a"; JT_C7="#a89984"
+JT_C8="#928374"; JT_C9="#fb4934"; JT_C10="#b8bb26"; JT_C11="#fabd2f"
+JT_C12="#83a598"; JT_C13="#d3869b"; JT_C14="#8ec07c"; JT_C15="#ebdbb2"
+
+# Semantic accents
+JT_BLUE="#83a598"; JT_CYAN="#8ec07c"; JT_GREEN="#b8bb26"; JT_YELLOW="#fabd2f"
+JT_ORANGE="#fe8019"; JT_RED="#fb4934"; JT_MAGENTA="#d3869b"; JT_VIOLET="#d3869b"
+JT_MUTED="#928374"
+
+JT_BAT_THEME="gruvbox-dark"

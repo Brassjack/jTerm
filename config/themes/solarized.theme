@@ -1,0 +1,23 @@
+# jTerm theme: Solarized Dark (black background)
+# Sourceable by bash & zsh; values quoted so '#' isn't a comment.
+JT_THEME_NAME="Solarized Dark (black)"
+
+# Base
+JT_BG="#000000"        # true black canvas
+JT_FG="#839496"        # base0
+JT_CURSOR="#839496"
+JT_SELECTION="#073642"
+
+# ANSI 0-15
+JT_C0="#073642"; JT_C1="#dc322f"; JT_C2="#859900"; JT_C3="#b58900"
+JT_C4="#268bd2"; JT_C5="#d33682"; JT_C6="#2aa198"; JT_C7="#eee8d5"
+JT_C8="#002b36"; JT_C9="#cb4b16"; JT_C10="#586e75"; JT_C11="#657b83"
+JT_C12="#839496"; JT_C13="#6c71c4"; JT_C14="#93a1a1"; JT_C15="#fdf6e3"
+
+# Semantic accents (prompt, greeting, fzf, syntax highlighting)
+JT_BLUE="#268bd2"; JT_CYAN="#2aa198"; JT_GREEN="#859900"; JT_YELLOW="#b58900"
+JT_ORANGE="#cb4b16"; JT_RED="#dc322f"; JT_MAGENTA="#d33682"; JT_VIOLET="#6c71c4"
+JT_MUTED="#586e75"
+
+# Closest built-in bat theme
+JT_BAT_THEME="Solarized (dark)"

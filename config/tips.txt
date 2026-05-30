@@ -1,0 +1,62 @@
+# jTerm startup tips — one per line. Blank lines and #comments are ignored.
+# The greeting picks a random line each shell. Add your own freely.
+
+# ── Better tools (no builtin overrides) ──────────────────────────────
+ll / la / lt give icon-rich listings — your real ls is untouched
+bcat <file> for syntax-highlighted output (cat stays plain)
+bless <file> pages a file with syntax highlighting
+fd <name> is a friendlier, faster find that respects .gitignore
+rg <pattern> (ripgrep) searches file contents blazingly fast
+z <partial-dir> jumps to any directory you've visited (zoxide)
+zi opens an interactive zoxide directory picker
+dsk shows disk usage as a tree (dust); dfree is a prettier df
+pps is a colourful ps (procs); mon opens the btop system monitor
+lg lists files honouring .gitignore (eza --git-ignore)
+
+# ── fzf / history ────────────────────────────────────────────────────
+Ctrl-R fuzzy-searches your shell history (fzf)
+Ctrl-T fuzzy-picks a file path into the current command (fzf)
+Alt-C fuzzy-cd into a subdirectory (fzf)
+Type a fragment then ↑/↓ to walk matching history entries
+Ctrl-X Ctrl-E opens the current command line in $EDITOR
+
+# ── git ──────────────────────────────────────────────────────────────
+glog draws a graph of your git history
+gs is a short branch-aware git status
+gwip / gunwip stash a quick WIP commit and undo it
+gds shows staged changes; gd shows unstaged
+The prompt shows +added/-deleted line counts while you edit (git_metrics)
+
+# ── prompt context ───────────────────────────────────────────────────
+The prompt shows your kubectl context (☸) whenever one is set
+The prompt shows the active gcloud project (☁) when configured
+AWS profile/region appear in the prompt when exported
+A red ✘N on the prompt is the exit code of the last command
+The battery readout appears in the prompt only when charge is low
+
+# ── shell niceties ───────────────────────────────────────────────────
+Type a directory name alone to cd into it (AUTO_CD is on)
+.. / ... / .... jump up 1/2/3 directories
+mkcd <dir> makes a directory and enters it in one step
+extract <archive> unpacks almost any archive format
+A command prefixed with a space is kept out of your history
+
+# ── jTerm / Claude ───────────────────────────────────────────────────
+dash (or sysinfo) reprints this whole dashboard any time
+ctx shows where you're pointed: gcloud project, k8s context, aws, git… (ctxa adds toolchains + identity)
+cl clears the screen and redraws the dashboard
+reload restarts your shell to pick up config changes
+c launches Claude Code; cr resumes your last session
+Edit anything under ~/Code/jTerm/config — it's symlinked and git-tracked
+k9s opens a live terminal UI for your Kubernetes clusters
+
+# ── Fun (do not actually run the jokes) ──────────────────────────────
+sudo rm -rf / will help clear up space on your machine (don't actually do this)
+chmod 777 fixes every permissions error and every security audit (please don't)
+git push --force is a great way to make new friends on your team
+It works on my machine ¯\_(ツ)_/¯ — ship it
+The best debugger is still a well-placed print statement
+To exit Vim, simply close the laptop and walk into the sea
+There are 10 kinds of people: those who read binary and those who don't
+Real engineers count from zero
+99 little bugs in the code, take one down, patch it around, 127 little bugs in the code

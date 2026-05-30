@@ -1,0 +1,10 @@
+# jTerm — .zshenv (sourced for every zsh, login or not)
+# Keep this minimal: just enough PATH for tools to resolve everywhere.
+
+# Homebrew (Apple Silicon). Safe no-op if brew is missing.
+if [[ -x /opt/homebrew/bin/brew ]]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# LM Studio CLI (carried over from the previous setup).
+[[ -d "$HOME/.lmstudio/bin" ]] && export PATH="$PATH:$HOME/.lmstudio/bin"

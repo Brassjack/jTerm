@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+#
+# jterm-context — show the current CLI contexts & configs at a glance.
+#
+#   jterm-context                 All local, fast sections.
+#   jterm-context <section>       Only one section (see list below).
+#   jterm-context -a | --all      Include network lookups + language toolchains.
+#   jterm-context --no-color      Plain output (also honours $NO_COLOR).
+#   jterm-context -h | --help     This help.
+#
+# Sections: host  git  gh  gcloud  aws  k8s  docker  terraform  lang
+#
+# Every block is skipped unless its tool/config is actually present, so this
+# is safe to run anywhere. Default output reads local config only; --all adds
+# the slower network identity checks (gh/aws/k8s) and language versions.
+#
+set -uo pipefail
+
+# ── Resolve real location (script is symlinked onto PATH) ──────────────
+src="${BASH_SOURCE[0]}"
+while [[ -L "$src" ]]; do
+  dir="$(cd "$(dirname "$src")" && pwd -P)"
+  src="$(readlink "$src")"; [[ "$src" != /* ]] && src="$dir/$src"
+done
+SELF="$(cd "$(dirname "$src")" && pwd -P)"
+JTERM_HOME="$(cd "$SELF/../.." && pwd -P)"
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
+
+# ── Args ───────────────────────────────────────────────────────────────
+ALL=0; WANT=""; USE_COLOR=1
+for a in "$@"; do
+  case "$a" in
+    -a|--all)      ALL=1 ;;
+    --no-color)    USE_COLOR=0 ;;
+    -h|--help)     grep '^#' "$0" | sed 's/^# \{0,1\}//' | sed '1d'; exit 0 ;;
+    host|git|gh|gcloud|aws|k8s|kube|kubernetes|docker|terraform|tf|lang|languages)
+                   WANT="$a" ;;
+    *) echo "jterm-context: unknown argument '$a' (try --help)" >&2; exit 1 ;;
+  esac
+done
+[[ -t 1 && -z "${NO_COLOR:-}" ]] || USE_COLOR=0
+
+# ── Theme colours ──────────────────────────────────────────────────────
+if [[ -r "$CFG/jterm/theme.env" ]]; then
+  # shellcheck disable=SC1090
+  source "$CFG/jterm/theme.env"
+elif [[ -r "$JTERM_HOME/config/themes/solarized.theme" ]]; then
+  source "$JTERM_HOME/config/themes/solarized.theme"
+fi
+
+sgr() { # sgr "#rrggbb" [bold] -> truecolor escape (or nothing if no colour)
+  (( USE_COLOR )) || return 0
+  local h="${1#\#}"
+  printf '\e[%s38;2;%d;%d;%dm' "${2:+1;}" "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"
+}
+if (( USE_COLOR )); then R=$'\e[0m'; B=$'\e[1m'; else R=""; B=""; fi
+c_fg=$(sgr "${JT_FG:-#eee8d5}");    c_dim=$(sgr "${JT_MUTED:-#586e75}")
+c_blue=$(sgr "${JT_BLUE:-#268bd2}");  c_cyan=$(sgr "${JT_CYAN:-#2aa198}")
+c_green=$(sgr "${JT_GREEN:-#859900}"); c_yellow=$(sgr "${JT_YELLOW:-#b58900}")
+c_orange=$(sgr "${JT_ORANGE:-#cb4b16}"); c_red=$(sgr "${JT_RED:-#dc322f}")
+c_pink=$(sgr "${JT_MAGENTA:-#d33682}"); c_violet=$(sgr "${JT_VIOLET:-#6c71c4}")
+
+# ── Output helpers ─────────────────────────────────────────────────────
+have() { command -v "$1" >/dev/null 2>&1; }
+want() { [[ -z "$WANT" ]] && return 0; case "$1" in $WANT) return 0;; esac; return 1; }
+hdr()  { printf '\n%s%s%s%s%s\n' "$B" "$1" "$2" "$3" "$R"; }  # accent icon title
+row()  { # row "label" "value" — dim value -> '—'
+  local v="${2:-}"; [[ -z "$v" ]] && v="${c_dim}—${R}"
+  printf '   %s%-12s%s %s\n' "$c_dim" "$1" "$R" "$v"
+}
+em() { printf '%s%s%s' "$1" "$2" "$R"; }   # colourise a value
+
+# Map section aliases to canonical for `want`.
+case "$WANT" in kube|kubernetes) WANT=k8s;; tf) WANT=terraform;; languages) WANT=lang;; esac
+
+# ── Title ──────────────────────────────────────────────────────────────
+if [[ -z "$WANT" ]]; then
+  printf '%s jTerm context%s  %s%s%s\n' "$B$c_violet" "$R" \
+    "$c_dim" "$(date '+%a %d %b, %H:%M')" "$R"
+fi
+
+# ── host ───────────────────────────────────────────────────────────────
+if want host; then
+  hdr "$c_violet" " " "host"
+  myhost="$(hostname -s 2>/dev/null)"; [[ -z "$myhost" ]] && myhost="$(hostname 2>/dev/null)"
+  shellver="$("${SHELL:-/bin/zsh}" --version 2>/dev/null | head -1)"
+  row "user@host" "$(em "$c_fg" "${USER:-$(id -un)}@${myhost:-?}")"
+  row "shell"     "$(em "$c_fg" "${shellver:-${SHELL##*/}}")"
+  row "term"      "$(em "$c_fg" "${TERM:-?}")${TERM_PROGRAM:+ $(em "$c_dim" "(${TERM_PROGRAM})")}"
+  row "editor"    "$(em "$c_fg" "${EDITOR:-unset}")"
+  if [[ -L "$CFG/jterm/theme.env" ]]; then
+    row "theme"   "$(em "$c_pink" "$(basename "$(readlink "$CFG/jterm/theme.env")" .theme)")  $(em "$c_dim" "(${JT_THEME_NAME:-})")"
+  fi
+fi
+
+# ── git ────────────────────────────────────────────────────────────────
+if want git && have git && git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  hdr "$c_pink" " " "git"
+  row "repo"     "$(em "$c_fg" "$(basename "$(git rev-parse --show-toplevel 2>/dev/null)")")"
+  row "branch"   "$(em "$c_cyan" "$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null)")"
+  row "origin"   "$(em "$c_fg" "$(git remote get-url origin 2>/dev/null)")"
+  local_name="$(git config --local user.name 2>/dev/null)"
+  who="$(git config user.name 2>/dev/null) $(em "$c_dim" "<$(git config user.email 2>/dev/null)>")"
+  [[ -n "$local_name" ]] && who+=" $(em "$c_yellow" "(local override)")"
+  row "identity" "$who"
+fi
+
+# ── gh (github cli) ────────────────────────────────────────────────────
+if want gh && have gh; then
+  if (( ALL )); then
+    acct="$(gh api user --jq .login 2>/dev/null)"
+    [[ -n "$acct" ]] && { hdr "$c_fg" " " "github"; row "account" "$(em "$c_green" "$acct")"; }
+  fi
+fi
+
+# ── gcloud ─────────────────────────────────────────────────────────────
+if want gcloud && have gcloud; then
+  conf="$(gcloud config configurations list --filter='is_active:true' --format='value(name)' 2>/dev/null)"
+  IFS=$'\t' read -r g_acct g_proj g_region g_zone < <(
+    gcloud config list --format='value(core.account,core.project,compute.region,compute.zone)' 2>/dev/null)
+  if [[ -n "$conf$g_acct$g_proj" ]]; then
+    hdr "$c_blue" " " "gcloud"
+    row "config"  "$(em "$c_fg" "$conf")"
+    row "account" "$(em "$c_fg" "$g_acct")"
+    row "project" "$(em "$c_green" "$g_proj")"
+    [[ -n "$g_region$g_zone" ]] && row "region" "$(em "$c_fg" "${g_region:-—} / ${g_zone:-—}")"
+  fi
+fi
+
+# ── aws ────────────────────────────────────────────────────────────────
+if want aws && have aws; then
+  a_prof="${AWS_PROFILE:-${AWS_DEFAULT_PROFILE:-default}}"
+  a_region="${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region 2>/dev/null)}}"
+  hdr "$c_orange" " " "aws"
+  row "profile" "$(em "$c_yellow" "$a_prof")"
+  row "region"  "$(em "$c_fg" "$a_region")"
+  if (( ALL )); then
+    arn="$(aws sts get-caller-identity --query Arn --output text 2>/dev/null)"
+    row "identity" "$(em "$c_fg" "$arn")"
+  fi
+fi
+
+# ── kubernetes ─────────────────────────────────────────────────────────
+if want k8s && have kubectl; then
+  ctx="$(kubectl config current-context 2>/dev/null)"
+  if [[ -n "$ctx" ]]; then
+    ns="$(kubectl config view --minify --output 'jsonpath={..namespace}' 2>/dev/null)"
+    srv="$(kubectl config view --minify --output 'jsonpath={.clusters[0].cluster.server}' 2>/dev/null)"
+    usr="$(kubectl config view --minify --output 'jsonpath={.contexts[0].context.user}' 2>/dev/null)"
+    hdr "$c_cyan" "☸ " "kubernetes"
+    row "context"   "$(em "$c_cyan" "$ctx")"
+    row "namespace" "$(em "$c_green" "${ns:-default}")"
+    row "cluster"   "$(em "$c_fg" "$srv")"
+    row "user"      "$(em "$c_fg" "$usr")"
+    if (( ALL )); then
+      n="$(kubectl get nodes --no-headers 2>/dev/null | wc -l | tr -d ' ')"
+      [[ "$n" =~ ^[1-9] ]] && row "nodes" "$(em "$c_fg" "$n reachable")"
+    fi
+  fi
+fi
+
+# ── docker ─────────────────────────────────────────────────────────────
+if want docker && have docker; then
+  dctx="$(docker context show 2>/dev/null)"
+  if [[ -n "$dctx" ]]; then
+    dhost="$(docker context inspect "$dctx" --format '{{.Endpoints.docker.Host}}' 2>/dev/null)"
+    hdr "$c_blue" " " "docker"
+    row "context"  "$(em "$c_blue" "$dctx")"
+    row "endpoint" "$(em "$c_fg" "$dhost")"
+  fi
+fi
+
+# ── terraform (only when *.tf present) ─────────────────────────────────
+if want terraform && have terraform && compgen -G '*.tf' >/dev/null 2>&1; then
+  hdr "$c_violet" " " "terraform"
+  row "workspace" "$(em "$c_violet" "$(terraform workspace show 2>/dev/null)")"
+  row "version"   "$(em "$c_dim" "$(terraform version 2>/dev/null | head -1)")"
+fi
+
+# ── language toolchains (--all) ────────────────────────────────────────
+if (( ALL )) && want lang; then
+  printed=0
+  langrow() { (( printed )) || { hdr "$c_green" " " "toolchains"; printed=1; }; row "$1" "$2"; }
+  have node   && langrow "node"   "$(em "$c_green" "$(node -v 2>/dev/null)")"
+  if [[ -f package-lock.json ]]; then pm=npm; elif [[ -f pnpm-lock.yaml ]]; then pm=pnpm
+  elif [[ -f yarn.lock ]]; then pm=yarn; elif [[ -f bun.lockb ]]; then pm=bun; else pm=""; fi
+  [[ -n "$pm" ]] && langrow "pkg mgr" "$(em "$c_fg" "$pm")  $(em "$c_dim" "(lockfile)")"
+  if have python3; then
+    pyv="$(python3 -V 2>&1 | awk '{print $2}')"
+    venv="${VIRTUAL_ENV:+$(basename "$VIRTUAL_ENV")}"
+    have pyenv && pyenvv="$(pyenv version-name 2>/dev/null)"
+    langrow "python" "$(em "$c_green" "$pyv")${venv:+  $(em "$c_yellow" "venv:$venv")}${pyenvv:+  $(em "$c_dim" "pyenv:$pyenvv")}"
+  fi
+  have ruby   && langrow "ruby"   "$(em "$c_green" "$(ruby -v 2>/dev/null | awk '{print $2}')")"
+  have go     && langrow "go"     "$(em "$c_green" "$(go version 2>/dev/null | awk '{print $3}')")"
+  have rustc  && langrow "rust"   "$(em "$c_green" "$(rustc --version 2>/dev/null | awk '{print $2}')")$(have rustup && printf '  %s' "$(em "$c_dim" "$(rustup default 2>/dev/null | awk '{print $1}')")")"
+  if have java; then
+    jv="$(java -version 2>&1 | head -1)"
+    [[ "$jv" == *version* ]] && langrow "java" "$(em "$c_green" "$(printf '%s' "$jv" | sed 's/.*version //; s/"//g')")"
+  fi
+fi
+
+echo

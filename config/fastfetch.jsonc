@@ -1,0 +1,60 @@
+// jTerm — fastfetch dashboard. Verbose machine readout, shown on every shell.
+// Palette accents: purple keys, pink/blue values via terminal colours.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+
+  "logo": {
+    "type": "builtin",
+    "source": "macos",
+    "padding": { "top": 1, "right": 4, "left": 2 }
+  },
+
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "magenta", "title": "blue" },
+    "key": { "width": 11 }
+  },
+
+  "modules": [
+    // ── Header: user @ host (the "current PC and user" requirement) ──
+    // Default title format already renders user@host on this fastfetch.
+    { "type": "title" },
+    { "type": "separator", "string": "─" },
+
+    // ── System ──────────────────────────────────────────────────────
+    { "type": "os",       "key": "  OS",       "keyColor": "magenta" },
+    { "type": "kernel",   "key": "  Kernel",   "keyColor": "magenta" },
+    { "type": "uptime",   "key": "  Uptime",   "keyColor": "magenta" },
+    { "type": "packages", "key": "  Packages", "keyColor": "magenta" },
+    { "type": "shell",    "key": "  Shell",    "keyColor": "magenta" },
+    { "type": "terminal", "key": "  Term",     "keyColor": "magenta" },
+
+    { "type": "separator", "string": "─" },
+
+    // ── Hardware ────────────────────────────────────────────────────
+    { "type": "cpu",     "key": "  CPU",    "keyColor": "blue" },
+    { "type": "gpu",     "key": "  GPU",    "keyColor": "blue" },
+    { "type": "memory",  "key": "  Memory", "keyColor": "blue" },
+    { "type": "disk",    "key": "  Disk",   "keyColor": "blue", "folders": "/" },
+    { "type": "battery", "key": "  Battery","keyColor": "blue" },
+
+    { "type": "separator", "string": "─" },
+
+    // ── Network ─────────────────────────────────────────────────────
+    { "type": "localip", "key": "  Local IP", "keyColor": "cyan",
+      "showIpv6": false, "compact": true },
+    // Public IP + ISP (cached helper; degrades to "offline" with no network).
+    { "type": "command", "key": "  Public",   "keyColor": "cyan",
+      "text": "jterm-pubip 2>/dev/null || echo n/a" },
+
+    // ── Time ────────────────────────────────────────────────────────
+    // Tokens: {weekday-short} {11}=day-of-month {month-name-short} {1}=year
+    //         {14}=hour24-pad {18}=minute-pad {20}=second-pad
+    { "type": "datetime", "key": "  Date", "keyColor": "green",
+      "format": "{weekday-short} {11} {month-name-short} {1}, {14}:{18}:{20}" },
+
+    { "type": "break" },
+    // Colour swatch strip for character.
+    { "type": "colors", "symbol": "circle" }
+  ]
+}

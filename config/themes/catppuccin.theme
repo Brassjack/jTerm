@@ -1,0 +1,21 @@
+# jTerm theme: Catppuccin Mocha (black background)
+JT_THEME_NAME="Catppuccin Mocha (black)"
+
+# Base
+JT_BG="#000000"
+JT_FG="#cdd6f4"
+JT_CURSOR="#f5e0dc"
+JT_SELECTION="#313244"
+
+# ANSI 0-15
+JT_C0="#45475a"; JT_C1="#f38ba8"; JT_C2="#a6e3a1"; JT_C3="#f9e2af"
+JT_C4="#89b4fa"; JT_C5="#f5c2e7"; JT_C6="#94e2d5"; JT_C7="#bac2de"
+JT_C8="#585b70"; JT_C9="#f38ba8"; JT_C10="#a6e3a1"; JT_C11="#f9e2af"
+JT_C12="#89b4fa"; JT_C13="#f5c2e7"; JT_C14="#94e2d5"; JT_C15="#a6adc8"
+
+# Semantic accents
+JT_BLUE="#89b4fa"; JT_CYAN="#94e2d5"; JT_GREEN="#a6e3a1"; JT_YELLOW="#f9e2af"
+JT_ORANGE="#fab387"; JT_RED="#f38ba8"; JT_MAGENTA="#f5c2e7"; JT_VIOLET="#cba6f7"
+JT_MUTED="#6c7086"
+
+JT_BAT_THEME="TwoDark"

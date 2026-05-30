@@ -1,0 +1,33 @@
+# jTerm — .zshrc (interactive shell entrypoint)
+# This file is symlinked to ~/.zshrc by install.sh. It resolves its own real
+# location and sources the numbered modules in order, then inits the prompt.
+
+# Real directory of this file (follows the ~/.zshrc symlink back to the repo).
+JTERM_ZSH="${${(%):-%x}:A:h}"
+export JTERM_HOME="${JTERM_ZSH:h:h}"   # repo root (config/zsh -> repo)
+
+# ── Active colour theme ────────────────────────────────────────────────
+# jterm-theme symlinks the chosen palette here; fall back to the repo default
+# so a not-yet-themed shell still has colours. Defines JT_BG, JT_FG, JT_BLUE…
+if [[ -r "${XDG_CONFIG_HOME:-$HOME/.config}/jterm/theme.env" ]]; then
+  source "${XDG_CONFIG_HOME:-$HOME/.config}/jterm/theme.env"
+elif [[ -r "$JTERM_HOME/config/themes/solarized.theme" ]]; then
+  source "$JTERM_HOME/config/themes/solarized.theme"
+fi
+
+# jt_sgr "#rrggbb" [bold] -> truecolor foreground SGR escape (for the modules).
+jt_sgr() {
+  local h="${1#\#}"
+  print -rn -- $'\e['"${2:+1;}38;2;$(( 16#${h:0:2} ));$(( 16#${h:2:2} ));$(( 16#${h:4:2} ))m"
+}
+
+# Source modules 00-90 in order. Each is small and single-purpose.
+for _mod in "$JTERM_ZSH"/[0-9][0-9]-*.zsh; do
+  [[ -r "$_mod" ]] && source "$_mod"
+done
+unset _mod
+
+# Prompt engine — Starship (config at ~/.config/starship.toml).
+if command -v starship >/dev/null 2>&1; then
+  eval "$(starship init zsh)"
+fi

@@ -1,0 +1,21 @@
+# jTerm theme: Tokyo Night (black background)
+JT_THEME_NAME="Tokyo Night (black)"
+
+# Base
+JT_BG="#000000"
+JT_FG="#c0caf5"
+JT_CURSOR="#c0caf5"
+JT_SELECTION="#283457"
+
+# ANSI 0-15
+JT_C0="#15161e"; JT_C1="#f7768e"; JT_C2="#9ece6a"; JT_C3="#e0af68"
+JT_C4="#7aa2f7"; JT_C5="#bb9af7"; JT_C6="#7dcfff"; JT_C7="#a9b1d6"
+JT_C8="#414868"; JT_C9="#f7768e"; JT_C10="#9ece6a"; JT_C11="#e0af68"
+JT_C12="#7aa2f7"; JT_C13="#bb9af7"; JT_C14="#7dcfff"; JT_C15="#c0caf5"
+
+# Semantic accents
+JT_BLUE="#7aa2f7"; JT_CYAN="#7dcfff"; JT_GREEN="#9ece6a"; JT_YELLOW="#e0af68"
+JT_ORANGE="#ff9e64"; JT_RED="#f7768e"; JT_MAGENTA="#bb9af7"; JT_VIOLET="#9d7cd8"
+JT_MUTED="#565f89"
+
+JT_BAT_THEME="TwoDark"
